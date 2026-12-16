@@ -14,9 +14,10 @@ Requires macOS 14 Sonoma or later on Apple silicon or Intel. The universal app i
 
 **Download** the DMG from [Releases](https://github.com/Mela-Roo-Inc/csv-peek/releases/latest), open it and drag CSV Peek into Applications. A ZIP and SHA-256 checksums are also available.
 
-**Homebrew** users can install from the official Mela Roo tap.
+**Homebrew** users can install from the official Mela Roo tap. The first command trusts only the CSV Peek cask. Skip it if your version of Homebrew has no `trust` command.
 
 ```sh
+brew trust --cask mela-roo-inc/tap/csv-peek
 brew install --cask mela-roo-inc/tap/csv-peek
 ```
 
