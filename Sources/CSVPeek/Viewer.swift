@@ -279,7 +279,7 @@ final class Viewer: NSWindowController, NSWindowDelegate, NSSearchFieldDelegate,
         if typing && query == lastSearch && sortRequest != nil { status(); return }
         if !sortOnly || query != lastSearch { sortCache = SortCache() }
         lastSearch = query
-        let sort = plan.group == nil ? plan.sort.map { SortCache.Key(column: $0, numeric: plan.numeric) } : nil
+        let sort = plan.group == nil ? plan.sort.map { SortCache.Key(column: $0, numeric: self.plan.numeric) } : nil
         // Both directions are computed together. A second press during the
         // first scan changes only the direction we will display on completion.
         if let sort, sortCache.pending == sort, filterTask != nil { return }

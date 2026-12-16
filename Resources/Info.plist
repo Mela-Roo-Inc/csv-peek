@@ -7,8 +7,8 @@
     <key>CFBundleExecutable</key><string>CSVPeek</string>
     <key>CFBundleIdentifier</key><string>com.melaroo.csvpeek</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleVersion</key><string>7</string>
-    <key>CFBundleShortVersionString</key><string>1.2.0</string>
+    <key>CFBundleVersion</key><string>8</string>
+    <key>CFBundleShortVersionString</key><string>1.2.1</string>
     <key>NSHumanReadableCopyright</key><string>Copyright © 2026 Mela Roo Inc. · MIT License</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>LSMinimumSystemVersion</key><string>14.0</string>
