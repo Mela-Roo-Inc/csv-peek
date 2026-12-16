@@ -14,6 +14,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Render the app and document icons
+        run: |
+          swift Tools/Icon.swift "$RUNNER_TEMP/art"
+          for icon in AppIcon CSV TSV; do
+            iconutil -c icns "$RUNNER_TEMP/art/$icon.iconset"
+          done
       - name: Build the Mac app executable
         run: swift build -c release --product CSVPeek -Xswiftc -DCSVPEEK_BUNDLE
       - name: Test parsing, querying, indexing and saving

@@ -1,6 +1,21 @@
 # CSV Peek performance checks
 
-Measured December 16, 2026 on an Apple M4 Max, macOS 27.2, Swift 6.4, release builds. All benchmarks used synthetic files generated with Tools/sample.py and Tools/large_sample.py. Timings are local observations and vary with content, machine load, storage and display.
+Measured December 16, 2026 on an Apple M4 Max, macOS 27.2 and 27.2.1, Swift 6.4, release builds. All benchmarks used synthetic files generated with Tools/sample.py and Tools/large_sample.py. Timings are local observations and vary with content, machine load, storage and display.
+
+## One million rows in a CSV
+
+CSV Peek opened a synthetic 90 MB orders file in a preexisting window on an Apple M4 Max running macOS 27.2.1. The file has 1,000,000 data rows, 9 columns and 90,017,985 bytes. Quoted fields include embedded line breaks.
+
+| Operation | Median of 7 runs |
+| --- | ---: |
+| Open and index the CSV | 348 ms |
+| Sort Units from smallest to largest | 13.7 ms |
+| Reverse the cached sort | 7.9 ms |
+| Filter to 250,000 orders with `Location=West Bank` | 189 ms |
+
+Each run used a fresh test process after a separate warmup. All timings include layout, visible data preparation and one offscreen Metal frame at 2× resolution. App startup, pipeline setup, OS input dispatch and physical display refresh are excluded. The macOS file cache was uncontrolled. Opening is timed separately from the sort. Units has 57 distinct integer values. The filter starts from the original order with no sort active.
+
+To repeat the test, [generate the million-row sample](README.md#build-and-test) with `Tools/sample.py`. Run `PEEK_MILLION_CSV="$PWD/.build/benchmark.csv" swift test -c release --filter millionCSV` once to warm up, then repeat seven times and take the median of each column. The test checks row counts, both sort directions and every filtered match.
 
 ## 1.2.0 — heading search and numeric sorting
 

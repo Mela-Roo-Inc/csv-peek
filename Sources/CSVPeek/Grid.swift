@@ -153,13 +153,18 @@ final class Grid: NSTableView {
         focusColumn = field
         selectRowIndexes(IndexSet(integer: selected), byExtendingSelection: false)
         let menu = NSMenu()
-        if field > 0 {
-            menu.addItem(withTitle: "Edit Cell…", action: #selector(Viewer.editCell), keyEquivalent: "e").target = viewer
-            menu.addItem(withTitle: "Filter by This Value", action: #selector(Viewer.filterSelection), keyEquivalent: "").target = viewer
-            menu.addItem(withTitle: "Copy Cell", action: #selector(copy(_:)), keyEquivalent: "c").target = self
-            menu.addItem(withTitle: "Inspect Cell", action: #selector(Viewer.inspectCell), keyEquivalent: "").target = viewer
+        func add(_ label: String, _ symbol: String, _ action: Selector, key: String = "", target: AnyObject?) {
+            let item = menu.addItem(withTitle: label, action: action, keyEquivalent: key)
+            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
+            item.target = target
         }
-        menu.addItem(withTitle: "Copy Row", action: #selector(Viewer.copyRow), keyEquivalent: "C").target = viewer
+        if field > 0 {
+            add("Edit Cell…", "pencil", #selector(Viewer.editCell), key: "e", target: viewer)
+            add("Filter by This Value", "line.3.horizontal.decrease.circle", #selector(Viewer.filterSelection), target: viewer)
+            add("Copy Cell", "doc.on.doc", #selector(copy(_:)), key: "c", target: self)
+            add("Inspect Cell", "text.magnifyingglass", #selector(Viewer.inspectCell), target: viewer)
+        }
+        add("Copy Row", "rectangle.grid.3x1", #selector(Viewer.copyRow), key: "C", target: viewer)
         return menu
     }
 }

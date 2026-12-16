@@ -29,27 +29,28 @@ extension Viewer {
         let name = String(Self.preview(index.heading(at: c)).prefix(44))
         let menu = NSMenu()
         menu.autoenablesItems = false
-        func add(_ title: String, _ tag: Int, active: Bool = false) {
+        func add(_ title: String, _ tag: Int, _ symbol: String, active: Bool = false) {
             let item = menu.addItem(withTitle: title, action: #selector(organize(_:)), keyEquivalent: "")
             item.target = self
             item.tag = tag
+            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)
             item.representedObject = position
             item.state = active ? .on : .off
             item.isEnabled = (index.final && !saving) || tag == 9
         }
         menu.addItem(withTitle: name, action: nil, keyEquivalent: "").isEnabled = false
-        add("Sort Ascending", 1, active: plan.sort == c && !plan.descending)
-        add("Sort Descending", 2, active: plan.sort == c && plan.descending)
-        if plan.sort != nil { add("Clear Sort", 3) }
+        add("Sort Ascending", 1, "arrow.up", active: plan.sort == c && !plan.descending)
+        add("Sort Descending", 2, "arrow.down", active: plan.sort == c && plan.descending)
+        if plan.sort != nil { add("Clear Sort", 3, "arrow.up.arrow.down") }
         menu.addItem(.separator())
-        add("Filter Values…", 10)
-        add("Filter by Condition…", 4)
-        if plan.conditions[c] != nil { add("Clear This Filter", 5) }
-        if plan.group != c { add("Group by \(name)", 6) }
-        if plan.group != nil { add("Ungroup", 7) }
-        if needsQuery { add("Reset View", 8) }
+        add("Filter Values…", 10, "checklist")
+        add("Filter by Condition…", 4, "line.3.horizontal.decrease.circle")
+        if plan.conditions[c] != nil { add("Clear This Filter", 5, "xmark.circle") }
+        if plan.group != c { add("Group by \(name)", 6, "square.stack.3d.up") }
+        if plan.group != nil { add("Ungroup", 7, "rectangle.split.3x1") }
+        if needsQuery { add("Reset View", 8, "arrow.counterclockwise") }
         menu.addItem(.separator())
-        add("Format Column…", 9)
+        add("Format Column…", 9, "paintbrush")
         return menu
     }
 

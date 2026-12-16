@@ -1,4 +1,4 @@
-<img src="Docs/AppIcon.png" width="90" align="right" alt="">
+<img src="Docs/AppIcon.png" width="112" align="right" alt="A kangaroo peeking over a table">
 
 # CSV Peek
 
@@ -20,6 +20,10 @@ Requires macOS 14 Sonoma or later on Apple silicon or Intel. The universal app i
 brew trust --cask mela-roo-inc/tap/csv-peek
 brew install --cask mela-roo-inc/tap/csv-peek
 ```
+
+<img src="Docs/Icons.png" width="282" align="right" alt="CSV Peek app, teal CSV file and purple TSV file">
+
+Finder can show a teal **CSV** or purple **TSV** document icon when CSV Peek is your chosen app for that format. The labels distinguish the files even without color.
 
 To make CSV Peek your default for CSV files, select a CSV in Finder, choose **Get Info → Open With → CSV Peek** and click **Change All**. You can keep your usual editor for plain text.
 
@@ -83,7 +87,7 @@ The reader indexes record boundaries in the background. It reuses the decoded sa
 
 For UTF-8 and Windows-1252 files of at least 1 MiB, indexing also prepares up to four predicted numeric columns within a 128 MiB budget for working keys. Dense ranges use a stable counting sort on demand. Wide ranges store compact ordered row numbers at open. The compact index handles blanks, signed numbers, up to 12 integer digits and six decimal places, simple dollar amounts and percentages. Unsupported values, edits in the sorted column, grouped views and unindexed columns use the general comparison path. Preparing keys and orders adds work during opening and uses memory in addition to the row offsets and sort cache.
 
-Supported formats include comma, tab, semicolon and pipe separators, quoted newlines, doubled quotes, UTF-8, Windows-1252 and BOM-marked UTF-16. The file menu also opens TSV, TAB, TXT and PSV files. The app declares a Finder file association for CSV only. Records over 32 MiB are rejected. Files with more than 1,024 columns show the first 1,024 and open read-only. An unclosed quoted field at the end of a file also disables edits. Editing is for data cells and preserves the existing row structure.
+Supported formats include comma, tab, semicolon and pipe separators, quoted newlines, doubled quotes, UTF-8, Windows-1252 and BOM-marked UTF-16. The file menu also opens TSV, TAB, TXT and PSV files. The app declares support for CSV and TSV in Finder. It leaves the default plain-text editor alone. Records over 32 MiB are rejected. Files with more than 1,024 columns show the first 1,024 and open read-only. An unclosed quoted field at the end of a file also disables edits. Editing is for data cells and preserves the existing row structure.
 
 Saving writes a temporary file on the destination volume, copies unchanged bytes, replaces only edited cell spans, checks the source for changes and replaces the destination. A save that cannot represent an edited character in the source encoding fails. Avoid concurrent external edits. An external replacement blocks overwriting the source path.
 
@@ -97,6 +101,7 @@ swift test -c release
 python3 Tools/sample.py .build/benchmark.csv 1000000
 python3 Tools/sample.py .build/orders-50.csv 50
 PEEK_BENCH="$PWD/.build/benchmark.csv" PEEK_GRID_BENCH="$PWD/.build/orders-50.csv" swift test -c release
+PEEK_MILLION_CSV="$PWD/.build/benchmark.csv" swift test -c release --filter millionCSV
 # Optional 916 MB tab-separated fixture
 python3 Tools/large_sample.py .build/large-synthetic.txt
 PEEK_LARGE_TSV="$PWD/.build/large-synthetic.txt" swift test -c release --filter largeTSVSort
@@ -104,7 +109,7 @@ python3 Tools/large_sample.py .build/wide-numbers.tsv --sparse
 PEEK_SPARSE_TSV="$PWD/.build/wide-numbers.tsv" swift test -c release --filter sparseNumericSort
 ```
 
-The sample generator requires an unused path. Without PEEK_BENCH, the benchmark test skips its workload. The automated suite covers parsing, encodings, quoted records, header detection, search, display formats, sorting, full-row filter clicks, grouped filtered edits, save/export fidelity and external changes. The million-row benchmark measures the reader. PEEK_GRID_BENCH enables the separate 50-row layout and offscreen GPU benchmarks. PEEK_LARGE_TSV measures indexing, first sorts, 300 repeated header presses through offscreen Metal completion, and a two-value filter. Set MTL_DEBUG_LAYER=1 for Metal validation.
+The sample generator requires an unused path. Without PEEK_BENCH, the benchmark test skips its workload. The automated suite covers parsing, encodings, quoted records, header detection, search, display formats, sorting, full-row filter clicks, grouped filtered edits, save/export fidelity and external changes. The million-row benchmark measures the reader. PEEK_GRID_BENCH enables the separate 50-row layout and offscreen GPU benchmarks. PEEK_MILLION_CSV measures opening, sorting, reversing a sort and filtering one million orders through an offscreen frame. PEEK_LARGE_TSV measures indexing, first sorts, 300 repeated header presses through offscreen Metal completion, and a two-value filter. Set MTL_DEBUG_LAYER=1 for Metal validation.
 
 For maintainers, [Contributing](CONTRIBUTING.md) covers testing and release packaging. To report a security issue, use [private reporting](SECURITY.md).
 

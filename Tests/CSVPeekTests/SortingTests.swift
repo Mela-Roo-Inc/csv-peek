@@ -74,6 +74,40 @@ extension GridTests {
         #expect(viewer.matches == nil)
     }
 
+    @Test func contextMenuIcons() async throws {
+        _ = NSApplication.shared
+        let owner = Application()
+        let viewer = Viewer(appDelegate: owner)
+        let window = try #require(viewer.window)
+        defer { window.close() }
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".csv")
+        try "Item,Units\nTea,5\nJuice,3\nCoffee,1\n".write(to: url, atomically: true, encoding: .utf8)
+        defer { try? FileManager.default.removeItem(at: url) }
+        viewer.open(url)
+        await viewer.readTask?.value
+        window.layoutIfNeeded()
+        let grid = viewer.grid
+        let cell = grid.frameOfCell(atColumn: 2, row: 0)
+        let hit = grid.convert(NSPoint(x: cell.midX, y: cell.midY), to: nil)
+        let click = try #require(NSEvent.mouseEvent(with: .rightMouseDown, location: hit, modifierFlags: [],
+            timestamp: CACurrentMediaTime(), windowNumber: window.windowNumber, context: nil,
+            eventNumber: 1, clickCount: 1, pressure: 1))
+        let cells = try #require(grid.menu(for: click))
+        #expect(cells.items.count == 5)
+        #expect(cells.items.allSatisfy { $0.image != nil && $0.target != nil && !$0.title.isEmpty })
+        #expect(cells.item(withTitle: "Copy Cell")?.target === grid)
+        let columns = try #require(viewer.columnMenu(2))
+        let commands = columns.items.filter { $0.action != nil }
+        #expect(commands.count == 6)
+        #expect(commands.allSatisfy { $0.image != nil && $0.target === viewer && !$0.title.isEmpty })
+        let ascending = try #require(columns.item(withTag: 1))
+        columns.performActionForItem(at: columns.index(of: ascending))
+        await viewer.filterTask?.value
+        let sorted = try #require(viewer.columnMenu(2))
+        #expect(sorted.item(withTag: 1)?.state == .on)
+        #expect(sorted.item(withTag: 3)?.image != nil)
+    }
+
     @Test func sparseNumericSort() async throws {
         guard let path = ProcessInfo.processInfo.environment["PEEK_SPARSE_TSV"] else { return }
         _ = NSApplication.shared
@@ -107,6 +141,73 @@ extension GridTests {
             #expect(viewer.fieldsForRow(last)[1] == "3899999")
             print("Wide numeric through page ms", i, elapsed)
         }
+    }
+
+    // Tools/sample.py with 1,000,000 orders. Each interval includes one 2x offscreen frame.
+    @Test func millionCSV() async throws {
+        guard let path = ProcessInfo.processInfo.environment["PEEK_MILLION_CSV"] else { return }
+        _ = NSApplication.shared
+        let owner = Application()
+        let viewer = Viewer(appDelegate: owner)
+        let window = try #require(viewer.window)
+        defer { window.close() }
+        window.setContentSize(NSSize(width: 1160, height: 720))
+        let grid = viewer.grid
+        let canvas = try #require(grid.canvas)
+        let pipeline = try #require(GridPipeline.shared)
+        let renderer = GridRenderer(pipeline: pipeline)
+        let opened = CACurrentMediaTime()
+        viewer.open(URL(fileURLWithPath: path))
+        await viewer.readTask?.value
+        window.layoutIfNeeded()
+        let viewport = grid.convert(canvas.bounds, from: canvas)
+        try #require(!viewport.isEmpty)
+        let spec = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm,
+            width: Int(viewport.width * 2), height: Int(viewport.height * 2), mipmapped: false)
+        spec.usage = .renderTarget
+        spec.storageMode = .private
+        let target = try #require(pipeline.device.makeTexture(descriptor: spec))
+        func drawFrame() throws {
+            let command = try #require(try renderer.draw(viewer: viewer, viewport: viewport,
+                scale: 2, target: target, page: canvas.page))
+            command.waitUntilCompleted()
+            try #require(command.status == .completed)
+        }
+        func elapsed(_ start: CFTimeInterval) async throws -> Double {
+            await viewer.filterTask?.value
+            window.layoutIfNeeded()
+            while !canvas.prepare(viewport, viewer: viewer) {
+                try #require(CACurrentMediaTime() - start < 10)
+                try await Task.sleep(for: .microseconds(100))
+            }
+            try drawFrame()
+            let ms = (CACurrentMediaTime() - start) * 1000
+            try #require(viewer.problem == nil)
+            return ms
+        }
+        let openMS = try await elapsed(opened)
+        try #require(grid.numberOfRows == 1_000_000)
+        try #require(viewer.index?.columns == 9)
+        try #require(viewer.index?.format.delimiter == .comma)
+        let sortStart = CACurrentMediaTime()
+        try press(viewer, position: 5, count: 1)
+        let sortMS = try await elapsed(sortStart)
+        try #require(viewer.matches?.count == 1_000_000)
+        let lowest = try #require(viewer.matches?.first)
+        try #require(viewer.fieldsForRow(lowest)[4] == "1")
+        let reverseStart = CACurrentMediaTime()
+        try press(viewer, position: 5, count: 2)
+        let reverseMS = try await elapsed(reverseStart)
+        let highest = try #require(viewer.matches?.first)
+        try #require(viewer.fieldsForRow(highest)[4] == "57")
+        viewer.resetView()
+        viewer.search.stringValue = "Location=West Bank"
+        let filterStart = CACurrentMediaTime()
+        viewer.updateFilter()
+        let filterMS = try await elapsed(filterStart)
+        try #require(viewer.matches?.count == 250_000)
+        try #require(viewer.matches?.allSatisfy { $0 % 4 == 3 } == true)
+        print("Million CSV ms", openMS, sortMS, reverseMS, filterMS)
     }
 
     // Generate the fixture with Tools/large_sample.py. No user documents needed.

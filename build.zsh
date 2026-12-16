@@ -10,7 +10,7 @@ swift build -c release "${archs[@]}" --product CSVPeek -Xswiftc -DCSVPEEK_BUNDLE
 build_dir="$(swift build -c release "${archs[@]}" --show-bin-path)"
 stage=$(mktemp -d "$PWD/.build/bundle.XXXXXXXX")
 app="$stage/CSV Peek.app"
-mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$stage/AppIcon.iconset"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$build_dir/CSVPeek" "$app/Contents/MacOS/"
 xcrun strip -S "$app/Contents/MacOS/CSVPeek"
 if [[ "${UNIVERSAL:-0}" == 1 ]]; then
@@ -22,8 +22,10 @@ xcrun -sdk macosx metal -mmacosx-version-min=14.0 -c Resources/Grid.metal -o "$s
 xcrun -sdk macosx metallib "$stage/Grid.air" -o "$app/Contents/Resources/Grid.metallib"
 cp Resources/Info.plist "$app/Contents/"
 plutil -lint "$app/Contents/Info.plist"
-swift Tools/Icon.swift "$stage/AppIcon.iconset"
-iconutil -c icns "$stage/AppIcon.iconset" -o "$app/Contents/Resources/AppIcon.icns"
+swift Tools/Icon.swift "$stage"
+for icon in AppIcon CSV TSV; do
+    iconutil -c icns "$stage/$icon.iconset" -o "$app/Contents/Resources/$icon.icns"
+done
 identity=${SIGNING_IDENTITY:--}
 if [[ "$identity" == "-" ]]; then
     codesign --force --sign - "$app"
