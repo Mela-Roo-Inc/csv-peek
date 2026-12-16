@@ -1,0 +1,7 @@
+Order ID,Date,Location,Product,Units,Amount,ZIP,Status,Notes
+00000001,2026-12-01,Mid-City,Earl Grey,24,$3.90,00043,Complete,"Pickup, side entrance"
+00000002,2026-12-02,Garden District,Espresso,1312,$9801.90,00086,Pending,Call on arrival
+00000003,2026-12-03,French Quarter,Jasmine tea,13,$11.70,00129,In transit,Leave at desk
+00000004,2026-12-04,West Bank,Cold brew,5000,$4563,00172,Complete,Crème brûlée
+00000005,2026-12-05,Mid-City,Breakfast blend,2,-$19.50,00215,Refunded,"First line
+Second line"

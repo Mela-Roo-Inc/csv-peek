@@ -1,0 +1,20 @@
+name: macOS reader and build
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the Mac app executable
+        run: swift build -c release --product CSVPeek -Xswiftc -DCSVPEEK_BUNDLE
+      - name: Test parsing, querying, indexing and saving
+        run: swift test -c release --filter PeekCoreTests
